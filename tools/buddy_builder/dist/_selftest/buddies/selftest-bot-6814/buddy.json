@@ -1,0 +1,56 @@
+{
+  "name": "Selftest Bo",
+  "short_name": "",
+  "owner": "PLAYER",
+  "element": "MACHINE",
+  "level": 5,
+  "hp": 110,
+  "attack": 18,
+  "defense": 16,
+  "speed": 17,
+  "stance": "FRIENDLY",
+  "trust_heal": 25,
+  "moves": [
+    "MV_STATIC_BARK",
+    "MV_GEAR_GRIND",
+    "MV_SERVO_SLAM",
+    "MV_QUICK_STRIKE",
+    "MV_AUTO_TRUST"
+  ],
+  "kit": "lilboom",
+  "usb": "ttl",
+  "emoji": "⚙",
+  "facing": 1,
+  "accent": "#31e2ff",
+  "faces": {
+    "home": "EYE_NEUTRAL",
+    "combat": "EYE_ANGRY",
+    "hurt": "EYE_SAD",
+    "ko": "EYE_OFFLINE",
+    "AGGRESSIVE": "EYE_ANGRY",
+    "PASSIVE": "EYE_NEUTRAL",
+    "FRIENDLY": "EYE_HAPPY",
+    "PLAYFUL": "EYE_PLAYFUL"
+  },
+  "idle_sounds": [
+    "SFX_IDLE_HAPPY",
+    "SFX_IDLE_SCAN"
+  ],
+  "ping_texts": [
+    "{name} says \"hi\" \\ hums..."
+  ],
+  "attack_texts": [
+    "{name} lunges with [{move}]!",
+    "{name} unleashes [{move}]!"
+  ],
+  "quotes": [
+    "It's 50/50!"
+  ],
+  "reactions": {
+    "KC_EVT_VICTORY": "We did it!",
+    "KC_EVT_DEFEAT": "I'll be back...",
+    "KC_EVT_CHALLENGER": "Bring it on!"
+  },
+  "created": "2026-11-02 00:08",
+  "updated": "2026-11-02 00:08"
+}

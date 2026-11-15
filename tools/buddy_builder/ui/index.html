@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KC Buddy Builder</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<div id="app">
+  <header class="status">
+    <div class="diamond"></div><div class="brand">KC LINK</div><div class="owner" id="hdr-owner"></div>
+    <div class="title" id="hdr-title">BUDDY BUILDER</div>
+    <div class="right">
+      <span class="chip dim" id="hdr-board" title="Selected board"><span class="led"></span><span>NO BOARD</span></span>
+      <span class="chip dim" id="hdr-pio" title="Compiler"><span class="led"></span><span>COMPILER</span></span>
+    </div>
+  </header>
+
+  <div class="main" id="main">
+    <aside class="col" id="lib-col">
+      <div class="lib-head">YOUR BUDDIES <span class="spacer"></span><button class="btn small" id="btn-new">+ NEW</button></div>
+      <div id="lib" class="col" style="overflow:visible"></div>
+    </aside>
+
+    <section class="col" id="pages">
+      <div class="page" id="page-buddy"></div>
+      <div class="page" id="page-moves"></div>
+      <div class="page" id="page-look"></div>
+      <div class="page" id="page-voice"></div>
+      <div class="page" id="page-flash"></div>
+      <div class="page" id="page-bench"></div>
+      <div class="page" id="page-code"></div>
+      <div class="page" id="page-setup"></div>
+      <div class="page" id="page-none"><div class="panel cyan"><div class="empty"><b>NO BUDDY YET</b>Press + NEW to make your first creature.</div></div></div>
+    </section>
+
+    <aside class="col" id="preview-col">
+      <div class="panel cyan">
+        <h2>PREVIEW <span class="sub">AS SEEN ON A HANDHELD</span></h2>
+        <div class="seg" style="margin-bottom:10px" id="pv-seg"><button data-pv="card" class="on">BUDDY</button><button data-pv="battle">BATTLE</button></div>
+        <div class="screen" id="screen"><canvas id="pv" width="344" height="260"></canvas></div>
+        <div class="anims" id="anims" style="margin-top:10px"></div>
+      </div>
+      <div class="panel" id="check-panel"><h2>CHECK <span class="sub" id="check-sum"></span></h2><div class="checks" id="checks"></div></div>
+    </aside>
+  </div>
+
+  <nav class="tabs" id="tabs">
+    <button class="tab" data-tab="buddy">BUDDY</button>
+    <button class="tab" data-tab="moves">MOVES</button>
+    <button class="tab" data-tab="look">LOOK</button>
+    <button class="tab" data-tab="voice">VOICE</button>
+    <button class="tab" data-tab="flash">FLASH</button>
+    <button class="tab" data-tab="bench">BENCH</button>
+    <button class="tab" data-tab="code">CODE</button>
+    <button class="tab" data-tab="setup">SETUP</button>
+  </nav>
+</div>
+
+<div id="toast"></div>
+<div class="modal-bg" id="modal"><div class="panel cyan modal" id="modal-body"></div></div>
+<input type="file" id="file" accept="image/png,image/gif,image/jpeg,image/webp,image/bmp" hidden>
+<script src="vendor/codemirror.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

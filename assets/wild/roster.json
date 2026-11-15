@@ -1,0 +1,22 @@
+{
+  "_about": "Wild creatures for single-player encounters, from the Khaos Continuum TCG cards. Base drawings are the PNGs in this folder (64x64-ready). Rebuild src/wild/wild_roster.h with: python tools/wild2h.py",
+  "_stats": "tier by TCG HP: light (30) / mid (60) / heavy (70-80) / boss (120). Stats are at the buddy's own level; moves use TCG PWR.",
+  "creatures": [
+    {"id": "bandy",        "name": "Bandy",       "tcg": "Tool",    "tier": "heavy", "facing": 1,  "moves": [["Rough_Cut", 25, "none", 0], ["Rip_Cut", 45, "none", 0]], "flavor": "A wild Bandy saws out of the workshop!"},
+    {"id": "calcley",      "name": "Calcley",     "tcg": "Machine", "tier": "light", "facing": 1,  "moves": [["Calculate", 25, "none", 0], ["Statistics", 40, "none", 0]], "flavor": "A wild Calcley crunches the numbers!"},
+    {"id": "clippie",      "name": "Clippie",     "tcg": "Machine", "tier": "light", "facing": 1,  "moves": [["Slight_Pinch", 20, "paralyze", 15], ["Poke", 35, "none", 0]], "flavor": "A wild Clippie clips onto you!"},
+    {"id": "didelphidae",  "name": "Didelphidae", "tcg": "Beast",   "tier": "heavy", "facing": 1,  "moves": [["Chomp", 40, "paralyze", 15], ["Play_Possum", 20, "none", 0]], "flavor": "A wild Didelphidae drops from a branch!"},
+    {"id": "drill_preston","name": "D-Preston",   "tcg": "Tool",    "tier": "heavy", "facing": 1,  "moves": [["Peck_Drill", 30, "none", 0], ["Ream", 35, "drain", 10]], "flavor": "A wild Drill Preston spins up!"},
+    {"id": "eellium",      "name": "Eellium",     "tcg": "Fish",    "tier": "mid",   "facing": 1,  "moves": [["Chomp", 20, "none", 0], ["Electric_Zap", 35, "paralyze", 20]], "flavor": "A wild Eellium crackles out of the deep!"},
+    {"id": "hammer",       "name": "Hammer",      "tcg": "Fish",    "tier": "boss",  "facing": 1,  "moves": [["Pin_Down", 45, "paralyze", 15], ["Provocation", 70, "none", 0]], "flavor": "A wild Hammer surfaces - huge!"},
+    {"id": "koi_shark",    "name": "Koi-Shark",   "tcg": "Fish",    "tier": "heavy", "facing": -1, "moves": [["Puppy_Face", 25, "paralyze", 20], ["Shark_Ram", 40, "none", 0]], "flavor": "A wild Koi-Shark makes puppy eyes at you!"},
+    {"id": "latheian",     "name": "Latheian",    "tcg": "Tool",    "tier": "boss",  "facing": 1,  "moves": [["Deep_Cut", 45, "none", 0], ["Power_Feed", 75, "none", 0]], "flavor": "A wild Latheian whirs to life - huge!"},
+    {"id": "binny",        "name": "Binny",       "tcg": "Machine", "tier": "light", "facing": 1,  "moves": [["Prefuse_Refuse", 20, "none", 0], ["Putrid_Juice", 35, "drain", 15]], "flavor": "A wild Binny tips over!"},
+    {"id": "stapley",      "name": "Stapley",     "tcg": "Machine", "tier": "mid",   "facing": -1, "moves": [["Corner_Stitch", 20, "none", 0], ["Saddle_Stitch", 45, "paralyze", 20]], "flavor": "A wild Stapley clacks at you!"},
+    {"id": "shreddy",      "name": "Shreddy",     "tcg": "Machine", "tier": "mid",   "facing": 1,  "moves": [["Ribbon_Shred", 25, "none", 0], ["Fine_Shred", 40, "drain", 10]], "flavor": "A wild Shreddy whirs hungrily!"},
+    {"id": "orange",       "name": "I. Orange",   "tcg": "Plant",   "tier": "light", "facing": 1,  "moves": [["Meh", 25, "none", 0], ["Zest", 40, "burn", 20]], "flavor": "A wild Indifferent Orange... couldn't care less."},
+    {"id": "sticky_icky",  "name": "Sticky&Icky", "tcg": "Plant",   "tier": "heavy", "facing": 1,  "moves": [["Sweet_Scent", 25, "sleep", 20], ["Chomp", 40, "paralyze", 15]], "flavor": "A wild Sticky & Icky snaps its jaws!"},
+    {"id": "nepenthaceae", "name": "Nepenthes",   "tcg": "Plant",   "tier": "heavy", "facing": 1,  "moves": [["Digestive_Juice", 35, "drain", 15], ["Pit_Fall", 55, "paralyze", 15]], "flavor": "A wild Nepenthaceae lies in wait!"},
+    {"id": "slothclops",   "name": "SlothClops",  "tcg": "Beast",   "tier": "mid",   "facing": 1,  "moves": [["Sloth_Slash", 45, "none", 0], ["Solitary_Slam", 65, "none", 0]], "flavor": "A wild SlothClops wants to be left alone!"}
+  ]
+}

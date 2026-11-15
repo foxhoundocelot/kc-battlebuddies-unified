@@ -1,0 +1,148 @@
+#!/usr/bin/env python3
+# =========================================================================================
+#  tools/wild2h.py - builds src/wild/wild_roster.h (the wild creatures for single-player
+#  encounters) from assets/wild/roster.json + one base drawing per creature (assets/wild/*.png).
+#  Each drawing is animated into the standard 32-frame sheet and packed like a buddy's own
+#  sprite pack, so handhelds fetch it the same way.        Run:  python tools/wild2h.py
+#  Needs Pillow (pip install pillow). Uses the Buddy Builder's sprite code.
+# =========================================================================================
+import json, os, sys, zlib
+from PIL import Image
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(HERE)
+sys.path.insert(0, os.path.join(HERE, "buddy_builder"))
+from bb import sprites                                      # noqa: E402
+
+ELEMENT = {"Tool": "MACHINE", "Machine": "MACHINE", "Fish": "WATER", "Plant": "PLANT", "Beast": "NEUTRAL"}
+ACCENT = {"MACHINE": "#31e2ff", "WATER": "#3c9cff", "PLANT": "#39f252", "NEUTRAL": "#b8bfd6"}
+STATUS = {"none": "STATUS_NONE", "burn": "STATUS_BURN", "freeze": "STATUS_FREEZE", "paralyze": "STATUS_PARALYZE",
+          "drain": "STATUS_DRAIN", "sleep": "STATUS_SLEEP"}
+#            HP  ATK DEF SPD  weight (how often it shows up)   ATK is replaced by auto-balance below
+TIER = {"light": (95, 18, 14, 20, 10), "mid": (105, 18, 15, 17, 8), "heavy": (115, 18, 16, 15, 6), "boss": (125, 18, 17, 11, 2)}
+# How often a buddy should beat it (level-matched, AUTO battles): light ones are easy, bosses tough
+TARGET_WIN = {"light": 85, "mid": 70, "heavy": 60, "boss": 35}
+# TCG PWR numbers run lower than buddy moves (and vary a lot between cards), so each creature's
+# two attacks are scaled to buddy strength, keeping the card's ratio between them.
+MOVE_AVG = {"light": 62, "mid": 57, "heavy": 55, "boss": 62}
+# The reference buddy every wild creature is balanced against (Lil Boom: an official, mid-pack buddy)
+REF = {"hp": 115, "atk": 18, "def": 16, "level": 5, "moves": [(30, 99), (45, 10), (40, 5), (70, 5)], "element": "MACHINE"}
+
+
+def type_mult(attack, defender):
+    """core/battle.h getElementMultiplier(): only machine-family defenders have weak spots."""
+    if defender in ("MACHINE", "MYST_MACH", "BUG_MACH", "CYBORG"):
+        if attack == "WATER": return 1.5
+        if attack in ("BUG", "NEUTRAL", "PLANT"): return 0.75
+    return 1.0
+
+
+def _dmg(rng, P, A, D, L):
+    # core/battle.h resolveIncomingAttack(): (power + ATK) / DEF * (4 + 0.2*level) * 0.8..1.2 * 0.45, 15% crits x1.35
+    d = (P + A) / max(1, D) * (4 + 0.2 * L) * (0.8 + rng.random() * 0.4) * 0.45
+    if rng.random() < 0.15:
+        d *= 1.35
+    return max(1, int(d))
+
+
+def win_rate(hp, atk, df, moves, n=1000, seed=7, element="MACHINE"):
+    """% of AUTO fights the reference buddy wins (wild level = buddy level -1..+1, like core/wild.h)."""
+    import random
+    rng = random.Random(seed); wins = 0
+    for _ in range(n):
+        L = rng.choice([4, 5, 6]); k = 1 + 0.02 * (L - 5)
+        whp = int(hp * (1 + 0.04 * (L - 5))); watk = int(atk * k); wdef = int(df * k)
+        bhp = REF["hp"]; ch = [m[1] for m in REF["moves"]]; first = True
+        for _t in range(80):
+            usable = [i for i in range(4) if ch[i] > 0]
+            i = max(usable, key=lambda j: REF["moves"][j][0]) if rng.random() < 0.6 else rng.choice(usable); ch[i] -= 1
+            d = int(_dmg(rng, REF["moves"][i][0] * 1.08, REF["atk"], wdef, REF["level"]) * type_mult(REF["element"], element))
+            if first: d = int(d * 0.75); first = False
+            whp -= d
+            if whp <= 0: wins += 1; break
+            big = rng.random() < (0.55 if bhp * 2 < REF["hp"] else 0.30)
+            P = moves[1 if big else 0] * (1 + 0.02 * (L - 1))
+            bhp -= int(_dmg(rng, P, watk, REF["def"], L) * type_mult(element, REF["element"]))
+            if bhp <= 0: break
+        else:
+            wins += 1
+    return wins * 100.0 / n
+
+
+def balance(tier, powers, element):
+    """HP + ATK that land the tier's target win rate. ATK stays buddy-like (14-26); HP moves as
+    little as possible from the tier's value (a light creature stays light)."""
+    hp0, _a, df, _s, _w = TIER[tier]; tgt = TARGET_WIN[tier]
+    best = None
+    for hp in range(hp0 - 15, hp0 + 20, 5):
+        for atk in range(10, 31, 2):
+            r = win_rate(hp, atk, df, powers, n=400, element=element)
+            score = abs(r - tgt) + abs(hp - hp0) * 0.08 + abs(atk - 18) * 0.12
+            if best is None or score < best[0]:
+                best = (score, hp, atk)
+    _, hp, atk = best
+    return hp, atk, win_rate(hp, atk, df, powers, element=element)
+
+
+def c_str(s):
+    return '"' + s.replace("\\", "\\\\").replace('"', '\\"') + '"'
+
+
+def main():
+    cfg = json.load(open(os.path.join(ROOT, "assets", "wild", "roster.json"), encoding="utf-8"))
+    out = ["// AUTO-GENERATED by tools/wild2h.py from assets/wild/ - edit roster.json / the PNGs and re-run.",
+           "// Wild creatures (Khaos Continuum TCG) for single-player encounters: see core/wild.h.",
+           "#pragma once", "#include <pgmspace.h>", ""]
+    rows = []; total = 0; previews = []
+    for c in cfg["creatures"]:
+        assert len(c["name"]) <= 11, f"{c['name']}: names are 11 characters max (radio packets)"
+        el = ELEMENT[c["tcg"]]
+        base = Image.open(os.path.join(ROOT, "assets", "wild", c["id"] + ".png")).convert("RGBA")
+        if base.size != (64, 64):
+            import io
+            b = io.BytesIO(); base.save(b, "PNG"); base = sprites.base_from_image(b.getvalue(), None, "auto")
+        sheet = sprites.animate(base, c.get("facing", 1), sprites.hex_rgb(ACCENT[el]))
+        pack = sprites.pack(sheet, c.get("facing", 1), ACCENT[el])
+        pid = zlib.crc32(pack) & 0xFFFFFFFF
+        total += len(pack); previews.append(sheet)
+        cid = c["id"].upper()
+        out.append(f"static const uint8_t WILD_PACK_{cid}[{len(pack)}] PROGMEM = {{")
+        for i in range(0, len(pack), 24):
+            out.append("  " + ",".join(f"0x{v:02X}" for v in pack[i:i + 24]) + ",")
+        out.append("};")
+        hp, atk, df, spd, w = TIER[c["tier"]]
+        mv = c["moves"] + [c["moves"][0]] * (2 - len(c["moves"]))
+        # type edge vs. the (machine-family) buddies most people have: soften it, don't erase it
+        edge = type_mult(el, REF["element"]) ** 0.75
+        k = MOVE_AVG[c["tier"]] / edge / ((int(mv[0][1]) + int(mv[1][1])) / 2.0)
+        mv = [[m[0], max(20, min(95, round(int(m[1]) * k))), m[2], m[3]] for m in mv]
+        hp, atk, wr = balance(c["tier"], [mv[0][1], mv[1][1]], el)
+        print(f"  {c['name']:<11} {c['tier']:<5} HP {hp} ATK {atk:2d} DEF {df}  moves {mv[0][1]}/{mv[1][1]}  -> buddy wins {wr:.0f}% (target {TARGET_WIN[c['tier']]}%)")
+        for m in mv:
+            assert len(m[0]) <= 15, f"{m[0]}: move names are 15 characters max"
+        moves = ", ".join(f"{{ {c_str(m[0])}, {int(m[1])}, {STATUS[m[2]]}, {int(m[3])} }}" for m in mv[:2])
+        r, g, bl = sprites.hex_rgb(ACCENT[el]); acc = ((r & 0xF8) << 8) | ((g & 0xFC) << 3) | (bl >> 3)
+        rows.append(f"    {{ {c_str(c['name'])}, {el}, {hp}, {atk}, {df}, {spd}, {w}, {{ {moves} }}, {c_str(c['flavor'][:63])},\n"
+                    f"      WILD_PACK_{cid}, {len(pack)}, 0x{pid:08X}UL, 0x{acc:04X} }},")
+    out += ["",
+            "struct WildMove { const char* name; uint8_t power; uint8_t status; uint8_t chance; };",
+            "struct WildDef {",
+            "    const char* name; uint8_t element; uint8_t hp, atk, def, spd; uint8_t weight;",
+            "    WildMove moves[2]; const char* flavor;",
+            "    const uint8_t* pack; uint16_t packLen; uint32_t packId; uint16_t accent;",
+            "};",
+            "static const WildDef WILD_ROSTER[] = {"] + rows + ["};",
+            f"#define WILD_COUNT {len(rows)}", ""]
+    os.makedirs(os.path.join(ROOT, "src", "wild"), exist_ok=True)
+    dst = os.path.join(ROOT, "src", "wild", "wild_roster.h")
+    open(dst, "w", encoding="utf-8", newline="\n").write("\n".join(out))
+    print(f"wrote {dst}: {len(rows)} creatures, {total} bytes of sprites")
+    # contact sheet of every creature's frames (for checking by eye)
+    prev = Image.new("RGBA", (64 * 32, 64 * len(previews)), (8, 16, 32, 255))
+    for i, s in enumerate(previews):
+        prev.alpha_composite(s, (0, i * 64))
+    prev.save(os.path.join(ROOT, "assets", "wild", "_preview.png"))
+
+
+if __name__ == "__main__":
+    main()

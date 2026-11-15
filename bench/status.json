@@ -1,0 +1,28 @@
+{
+  "gamma_game": {
+    "port": "COM3",
+    "state": "open",
+    "last_line": "[  6285][E][Preferences.cpp:50] begin(): nvs_open failed: NOT_FOUND"
+  },
+  "lil_boom": {
+    "port": "COM6",
+    "state": "open",
+    "last_line": "[DBG] up 5069s | MP3 off | disp 0 | HP 32/115 Lv5 REGEN calm | stance WILD | heap 207964 | slowest loop 1925ms | SD none"
+  },
+  "handheld_waveshare": {
+    "port": "COM10",
+    "state": "closed",
+    "last_line": "[SPRITE] Lil Boom: loaded from flash (4777 bytes)"
+  },
+  "watch_amoled": {
+    "port": "COM9",
+    "state": "closed",
+    "last_line": "[5156657][E][Wire.cpp:499] requestFrom(): i2cWriteReadNonStop returned Error -1"
+  },
+  "ghost_walkman": {
+    "port": "COM7",
+    "state": "busy/unavailable (SerialException)",
+    "last_line": ""
+  },
+  "_updated": "02:36:36.945"
+}
